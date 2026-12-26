@@ -80,7 +80,7 @@ local playing, loading, soundHandle = false, false, nil
 local diagnostics = false
 local refresh, play, advance, sync, setCompact, togglePlayer, showTab, syncVolume
 local filtered, rows, compactButtons = {}, {}, {}
-local VISIBLE_ROWS, ROW_HEIGHT = 18, 24
+local VISIBLE_ROWS, ROW_HEIGHT = 18, 26
 local visibleRows = VISIBLE_ROWS
 local PLAYING_MARK = "  |cff70cfff(playing)|r"
 local MIN_VOLUME_PERCENT = 0.1
@@ -254,8 +254,8 @@ do
     for _, child in ipairs({ f:GetChildren() }) do
         child:Hide()
     end
-    f.header = style.Font(f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"), 15, "medium")
-    f.header:SetPoint("TOPLEFT", 14, -11)
+    f.header = style.Font(f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"), 14, "medium")
+    f.header:SetPoint("TOPLEFT", 22, -15)
     f.header:SetText("MaliMusicPlayer")
     style.Panel(f)
 end
@@ -277,22 +277,28 @@ flavor:Hide()
 
 local tabs = {}
 
+-- Each tab is as wide as its word, so the underline sits under the word alone.
+local TAB_PAD, TAB_GAP = 12, 14
+
+local function fitTab(tab)
+    local width = tab:GetFontString() and tab:GetFontString():GetStringWidth() or 0
+    if width and width > 4 then
+        tab:SetWidth(math.ceil(width) + TAB_PAD)
+    end
+end
+
 local function makeTab(index, key, caption, width)
     local tab = CreateFrame("Button", nil, f)
-    tab:SetSize(width, 32)
+    tab:SetSize(width + TAB_PAD, 42)
     tab:SetFrameLevel(math.max(library:GetFrameLevel(), settings:GetFrameLevel()) + 5)
     tab:EnableMouse(true)
     if index == 1 then
-        tab:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -103)
+        tab:SetPoint("TOPLEFT", f, "TOPLEFT", 22 - TAB_PAD / 2, -126)
     else
-        tab:SetPoint("TOPLEFT", tabs[index - 1], "TOPRIGHT", -6, 0)
+        tab:SetPoint("TOPLEFT", tabs[index - 1], "TOPRIGHT", TAB_GAP, 0)
     end
     tab:SetFontString(tab:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     tab:SetText(caption)
-    local highlight = tab:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetPoint("TOPLEFT", 8, -4)
-    highlight:SetPoint("BOTTOMRIGHT", -8, 5)
-    highlight:SetColorTexture(1, 1, 1, 0.08)
     tab:SetScript("OnClick", function()
         showTab(key)
     end)
@@ -301,11 +307,11 @@ local function makeTab(index, key, caption, width)
     style.Tab(tab)
 end
 
-makeTab(1, "library", "Library", 104)
-makeTab(2, "game", "Game Music", 130)
-makeTab(3, "settings", "Settings", 104)
-makeTab(4, "flavor", "Flavor", 90)
-makeTab(5, "help", "Help", 90)
+makeTab(1, "library", "Library", 41)
+makeTab(2, "game", "Game Music", 72)
+makeTab(3, "settings", "Settings", 47)
+makeTab(4, "flavor", "Flavor", 36)
+makeTab(5, "help", "Help", 27)
 
 showTab = function(which)
     currentTab = which
@@ -327,6 +333,7 @@ showTab = function(which)
     for _, tab in ipairs(tabs) do
         local active = tab.key == which
         tab:Show()
+        fitTab(tab)
         style.SetButtonActive(tab, active)
     end
 end
@@ -334,9 +341,9 @@ end
 -- Library Controls
 
 local search = CreateFrame("EditBox", nil, library, "InputBoxTemplate")
-search:SetPoint("TOPLEFT", 23, -142)
-search:SetPoint("RIGHT", library, "RIGHT", -152, 0)
-search:SetHeight(24)
+search:SetPoint("TOPLEFT", 22, -182)
+search:SetPoint("RIGHT", library, "RIGHT", -22, 0)
+search:SetHeight(30)
 search:SetAutoFocus(false)
 search:SetMaxLetters(150)
 search:SetScript("OnEscapePressed", function(self)
@@ -346,14 +353,16 @@ search:SetScript("OnEnterPressed", function(self)
     self:ClearFocus()
 end)
 
-local resultCount = style.Font(font(library, "GameFontNormalSmall", 477, -149, 110), 11)
+local resultCount = style.Font(font(library, "GameFontNormalSmall", 477, -224, 160), 11)
 resultCount:ClearAllPoints()
-resultCount:SetPoint("TOPRIGHT", library, "TOPRIGHT", -24, -149)
+resultCount:SetPoint("TOPRIGHT", library, "TOPRIGHT", -22, -224)
 resultCount:SetJustifyH("RIGHT")
 resultCount:SetText("0 tracks")
+local listLabel = style.Font(font(library, "GameFontNormalSmall", 22, -224, 240), 11)
+listLabel:SetText("Your library")
 style.EditBox(search, "Search tracks, places, categories", true)
 library.gameNote = style.Font(library:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), 13)
-library.gameNote:SetPoint("TOPLEFT", 30, -200)
+library.gameNote:SetPoint("TOPLEFT", 22, -250)
 library.gameNote:SetPoint("RIGHT", -40, 0)
 library.gameNote:SetJustifyH("LEFT")
 library.gameNote:SetSpacing(4)
@@ -361,15 +370,15 @@ library.gameNote:SetText("Game Music is built for WoW Forever for now, so it isn
     .. "Your MP3 library works as usual on the Library tab.")
 library.gameNote:Hide()
 library.musicNote = style.Font(library:CreateFontString(nil, "OVERLAY", "GameFontHighlight"), 13)
-library.musicNote:SetPoint("TOPLEFT", 30, -200)
+library.musicNote:SetPoint("TOPLEFT", 22, -250)
 library.musicNote:SetPoint("RIGHT", -40, 0)
 library.musicNote:SetJustifyH("LEFT")
 library.musicNote:SetSpacing(4)
 library.musicNote:Hide()
 
 local scroll = CreateFrame("ScrollFrame", "MaliMusicPlayerScroll", library, "FauxScrollFrameTemplate")
-scroll:SetPoint("TOPLEFT", 16, -178)
-scroll:SetPoint("BOTTOMRIGHT", -41, 90)
+scroll:SetPoint("TOPLEFT", 22, -242)
+scroll:SetPoint("BOTTOMRIGHT", -22, 74)
 
 local function rowClick(self)
     local entry = self.track
@@ -394,7 +403,9 @@ local function getRow(index)
     row:SetPoint("TOPLEFT", scroll, "TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
     row:SetPoint("RIGHT", scroll, "RIGHT", -3, 0)
     row:SetHeight(ROW_HEIGHT)
-    row:SetHighlightTexture("Interface/QuestFrame/UI-QuestTitleHighlight", "ADD")
+    row.hover = row:CreateTexture(nil, "HIGHLIGHT")
+    row.hover:SetAllPoints()
+    row.hover:SetColorTexture(1, 1, 1, 0.03)
     row.chevron = row:CreateTexture(nil, "ARTWORK")
     row.chevron:SetSize(12, 12)
     row.chevron:Hide()
@@ -411,6 +422,11 @@ local function getRow(index)
     row.header = row:CreateTexture(nil, "BACKGROUND")
     row.header:SetAllPoints()
     row.header:Hide()
+    row.edge = row:CreateTexture(nil, "BORDER")
+    row.edge:SetPoint("TOPLEFT")
+    row.edge:SetPoint("BOTTOMLEFT")
+    row.edge:SetWidth(2)
+    row.edge:Hide()
     row:SetScript("OnClick", rowClick)
     rows[index] = row
     style.ApplyFont(row.title)
@@ -446,7 +462,7 @@ for _, sides in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT
     compactEdges[#compactEdges + 1] = edge
 end
 local titleViewport = CreateFrame("ScrollFrame", nil, compact)
-titleViewport:SetPoint("TOPLEFT", 9, -7)
+titleViewport:SetPoint("TOPLEFT", 12, -9)
 titleViewport:SetSize(162, 17)
 titleViewport:EnableMouse(true)
 local titleChild = CreateFrame("Frame", nil, titleViewport)
@@ -460,12 +476,12 @@ title:SetFont(fontPath, 11, "")
 title:SetPoint("LEFT", titleChild, "LEFT", 0, 0)
 title:SetWordWrap(false)
 
-local compactTime = font(compact, "GameFontNormalSmall", 10, -34, 110)
+local compactTime = font(compact, "GameFontNormalSmall", 12, -33, 110)
 local timeFont = compactTime:GetFont()
 compactTime:SetFont(timeFont, 11, "")
 compactTime:SetText("Stopped")
 compactTime:SetWordWrap(false)
-style.Font(title, 12)
+style.Font(title, 12, "medium")
 style.Font(compactTime, 11)
 
 local compactMoving = false
@@ -608,7 +624,7 @@ local function applyOpacity()
     local background, border = style.Color("background"), style.Color("border")
     compactBackground:SetColorTexture(background[1], background[2], background[3], alpha)
     for _, edge in ipairs(compactEdges) do
-        edge:SetColorTexture(border[1], border[2], border[3], math.min(1, alpha * 2))
+        edge:SetColorTexture(border[1], border[2], border[3], math.min(1, alpha * 2) * 0.85)
         edge:Show()
     end
 end
@@ -669,19 +685,20 @@ local function updateCompactStatus()
         compactTime:SetTextColor(1, 0.35, 0.35)
         return
     end
-    local accent = style.Color("accent")
-    compactTime:SetTextColor(accent[1], accent[2], accent[3])
+    compactTime:SetTextColor(0.56, 0.53, 0.62)
     if not playing or not current or not tracks[current] then
         compactTime:SetText(playbackStatus or "Stopped")
         return
     end
-    local elapsed = math.max(0, GetTime() - started)
+    local lilac = style.Color("secondary")
+    local elapsed = string.format("|cff%02x%02x%02x%s|r", math.floor(lilac[1] * 255 + 0.5),
+        math.floor(lilac[2] * 255 + 0.5), math.floor(lilac[3] * 255 + 0.5), clock(math.max(0, GetTime() - started)))
     if db and db.compactElapsedOnly then
-        compactTime:SetText(clock(elapsed))
+        compactTime:SetText(elapsed)
         return
     end
     local duration = gameMonitor.duration(tracks[current])
-    compactTime:SetText(clock(elapsed) .. " / " .. (duration > 0 and clock(duration) or "--:--"))
+    compactTime:SetText(elapsed .. " / " .. (duration > 0 and clock(duration) or "--:--"))
 end
 
 local function updateTime()
@@ -698,13 +715,14 @@ refresh = function()
     FauxScrollFrame_Update(scroll, #filtered, visibleRows, ROW_HEIGHT)
     local offset = FauxScrollFrame_GetOffset(scroll)
     local playingPlace = playing and current and tracks[current] and tracks[current].place
-    local accent = style.Color("accent")
+    local accent, secondary = style.Color("accent"), style.Color("secondary")
     for index = 1, math.max(visibleRows, #rows) do
         local row = index <= visibleRows and getRow(index) or rows[index]
         local entry = index <= visibleRows and filtered[offset + index] or nil
         row.track = entry
         row.chevron:Hide()
         row.speaker:Hide()
+        row.edge:Hide()
         row.title:ClearAllPoints()
         row.title:SetPoint("RIGHT", -70, 0)
         if type(entry) == "table" then
@@ -717,41 +735,38 @@ refresh = function()
                 holds = playingPlace and playingPlace.category == entry.category
             end
             local marker = holds and not entry.open and PLAYING_MARK or ""
-            local indent = entry.place and 20 or 2
+            local indent = entry.place and 24 or 6
             row.header:Hide()
-            row.chevron:SetTexture(style.Icon(entry.open and "chevron-down" or "chevron-right"))
+            style.SetIcon(row.chevron, entry.open and "chevron-down" or "chevron-right")
             row.chevron:ClearAllPoints()
             row.chevron:SetPoint("LEFT", indent, 0)
-            local chevron = entry.place and (entry.open and style.Color("secondary") or { 0.66, 0.64, 0.7 }) or accent
+            local chevron = entry.open and secondary or { 0.56, 0.53, 0.62 }
             row.chevron:SetVertexColor(chevron[1], chevron[2], chevron[3])
             row.chevron:Show()
             row.title:SetPoint("LEFT", indent + 18, 0)
+            local name = safe(entry.place and entry.place.name or entry.category.name)
+            if entry.open then
+                name = string.format("|cff%02x%02x%02x%s|r", math.floor(secondary[1] * 255 + 0.5),
+                    math.floor(secondary[2] * 255 + 0.5), math.floor(secondary[3] * 255 + 0.5), name)
+            end
+            style.SetText(row.title, name .. marker)
             if entry.place then
-                local name = safe(entry.place.name)
-                if entry.open then
-                    local open = style.Color("secondary")
-                    name = string.format("|cff%02x%02x%02x%s|r", math.floor(open[1] * 255 + 0.5),
-                        math.floor(open[2] * 255 + 0.5), math.floor(open[3] * 255 + 0.5), name)
-                end
-                style.SetText(row.title, name .. marker)
                 row.duration:SetText(entry.place.last - entry.place.first + 1 .. "")
             else
-                style.SetText(row.title, "|cffffd100" .. safe(entry.category.name) .. "|r" .. marker)
                 row.duration:SetText(#entry.category.places .. (#entry.category.places == 1 and " place" or " places"))
             end
-            row.duration:SetTextColor(0.6, 0.58, 0.64)
+            row.duration:SetTextColor(0.56, 0.53, 0.62)
             row:Show()
         elseif entry then
             local track = tracks[entry]
             local isCurrent = playing and current == entry
-            local indent = track.place and 44 or 4
+            local indent = track.place and 48 or 12
             if isCurrent then
                 local selection = style.Color("selection")
-                row.header:SetColorTexture(selection[1], selection[2], selection[3], 0.7)
+                row.header:SetColorTexture(selection[1], selection[2], selection[3], 0.55)
                 row.header:Show()
-            elseif filtered.stripe and filtered.stripe[offset + index] then
-                row.header:SetColorTexture(1, 1, 1, 0.035)
-                row.header:Show()
+                row.edge:SetColorTexture(accent[1], accent[2], accent[3], 1)
+                row.edge:Show()
             else
                 row.header:Hide()
             end
@@ -768,9 +783,9 @@ refresh = function()
             end
             row.duration:SetText(gameMonitor.duration(track) > 0 and clock(gameMonitor.duration(track)) or "--:--")
             if isCurrent then
-                row.duration:SetTextColor(accent[1], accent[2], accent[3])
+                row.duration:SetTextColor(secondary[1], secondary[2], secondary[3])
             else
-                row.duration:SetTextColor(0.6, 0.58, 0.64)
+                row.duration:SetTextColor(0.56, 0.53, 0.62)
             end
             row:Show()
         else
@@ -886,6 +901,7 @@ rebuild = function(keepOffset)
         end
         matches = #filtered
     end
+    listLabel:SetText(browseGame and "Game music" or "Your library")
     if browseGame and total == 0 then
         resultCount:SetText("Forever only")
         library.gameNote:Show()
@@ -893,17 +909,6 @@ rebuild = function(keepOffset)
         resultCount:SetText(total .. (total == 1 and " track" or " tracks"))
     else
         resultCount:SetText(matches .. " of " .. total)
-    end
-    -- Stripe every other track, restarting under each header so places line up.
-    filtered.stripe = {}
-    local run = 0
-    for position, entry in ipairs(filtered) do
-        if type(entry) == "table" then
-            run = 0
-        else
-            run = run + 1
-            filtered.stripe[position] = not browseGame and run % 2 == 0
-        end
     end
     offset = math.max(0, math.min(offset, #filtered - visibleRows))
     FauxScrollFrame_SetOffset(scroll, offset)
@@ -1207,11 +1212,39 @@ local function applyCompactWidth(value)
     resetMarquee()
 end
 
--- Settings
+-- Settings: labels on the left, controls against the right edge.
 
-local function section(caption, y)
-    font(settings, "GameFontNormal", 20, y, 555):SetText(caption)
-    style.Divider(settings, y - 18, 20, 540)
+local sectionRules = {}
+
+local function section(parent, caption, y)
+    local heading = style.Font(parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"), 10, "medium")
+    heading:SetPoint("TOPLEFT", 22, y)
+    heading:SetText(caption:upper())
+    heading:SetTextColor(0.56, 0.53, 0.62)
+    local rule = parent:CreateTexture(nil, "ARTWORK")
+    rule:SetPoint("TOPLEFT", 22 + #caption * 8 + 12, y - 6)
+    rule:SetPoint("TOPRIGHT", 0, y - 6)
+    rule:SetHeight(1)
+    rule.heading = heading
+    sectionRules[#sectionRules + 1] = rule
+end
+
+-- The rule starts after its heading, which can only be measured once fonts are in.
+local function fitRules(parent)
+    for _, rule in ipairs(sectionRules) do
+        local width = rule.heading:GetParent() == parent and rule.heading:GetStringWidth() or 0
+        if width and width > 0 then
+            local point, relative, relativePoint, _, y = rule:GetPoint(1)
+            rule:SetPoint(point, relative, relativePoint, 22 + math.ceil(width) + 12, y)
+        end
+    end
+end
+
+local function rowLabel(parent, caption, y)
+    local label = style.Font(font(parent, "GameFontHighlightSmall", 22, y - 10, 320), 12)
+    label:SetText(caption)
+    label:SetTextColor(0.85, 0.83, 0.89)
+    return label
 end
 
 local function flatSlider(slider)
@@ -1223,66 +1256,81 @@ local function flatSlider(slider)
     return style.Slider(slider)
 end
 
+local function slider(parent, y, minimum, onChange)
+    local control = CreateFrame("Slider", nil, parent, "OptionsSliderTemplate")
+    control:SetPoint("TOPRIGHT", -56, y - 9)
+    control:SetSize(230, 16)
+    control:SetMinMaxValues(minimum, 100)
+    control:SetValueStep(1)
+    if control.SetObeyStepOnDrag then
+        control:SetObeyStepOnDrag(true)
+    end
+    control.value = style.Font(parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"), 11)
+    control.value:SetPoint("TOPRIGHT", 0, y - 11)
+    control.value:SetWidth(44)
+    control.value:SetJustifyH("RIGHT")
+    control.value:SetTextColor(0.56, 0.53, 0.62)
+    control:SetScript("OnValueChanged", onChange)
+    return flatSlider(control)
+end
+
 local function checkbox(y, caption, onClick)
+    rowLabel(settings, caption, y)
     local check = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
-    check:SetPoint("TOPLEFT", 20, y)
+    check:SetPoint("TOPRIGHT", 3, y - 5)
     check:SetSize(24, 24)
     check:SetScript("OnClick", onClick)
-    font(settings, "GameFontHighlightSmall", 50, y - 7, 270):SetText(caption)
     return style.Check(check)
 end
 
 local opacityInitializing = false
 
 local function opacityControl(y, caption, key, minimum)
-    local captionText = font(settings, "GameFontHighlightSmall", 24, y, 240)
-    local slider = CreateFrame("Slider", nil, settings, "OptionsSliderTemplate")
-    slider:SetPoint("TOPLEFT", 280, y + 1)
-    slider:SetSize(270, 16)
-    slider:SetMinMaxValues(minimum, 100)
-    slider:SetValueStep(1)
-    if slider.SetObeyStepOnDrag then
-        slider:SetObeyStepOnDrag(true)
-    end
-    slider:SetScript("OnValueChanged", function(self, value)
+    rowLabel(settings, caption, y)
+    return slider(settings, y, minimum, function(self, value)
         value = math.floor(value + 0.5)
-        captionText:SetText(caption .. ": " .. value .. "%")
+        self.value:SetText(value .. "%")
         if db and not opacityInitializing then
             db[key] = value / 100
         end
         applyOpacity()
     end)
-    return flatSlider(slider)
 end
 
-section("Compact player", -147)
-local backgroundSlider = opacityControl(-178, "Background opacity", "compactBackground", 0)
-local textSlider = opacityControl(-206, "Text opacity", "compactTextOpacity", 20)
-local buttonSlider = opacityControl(-234, "Button opacity", "compactButtonOpacity", 20)
-font(settings, "GameFontDisableSmall", 24, -256, 550):SetText(
-    "Hover a compact button to brighten it and the title / timer to 100%."
-)
-font(settings, "GameFontHighlightSmall", 24, -287, 240):SetText("Title scrolling")
-local scrollModeButton
+section(settings, "Compact player", -150)
+local backgroundSlider = opacityControl(-168, "Background opacity", "compactBackground", 0)
+local textSlider = opacityControl(-202, "Text opacity", "compactTextOpacity", 20)
+local buttonSlider = opacityControl(-236, "Button opacity", "compactButtonOpacity", 20)
+
+rowLabel(settings, "Title scrolling", -270)
+local scrollModes = {}
 
 local function syncScrollMode()
     local mode = scrollMode()
-    scrollModeButton:SetText(mode == "static" and "Stationary"
-        or (mode == "bounce" and "Back-and-forth" or "Continuous loop"))
+    for _, choice in ipairs(scrollModes) do
+        style.SetButtonActive(choice, choice.mode == mode)
+    end
 end
 
-scrollModeButton = button(settings, "Continuous loop", 280, -281, 270, function()
-    if not db then
-        return
+for index, choice in ipairs({ { "static", "Stationary", 84 }, { "bounce", "Back and forth", 104 }, { "loop", "Loop", 60 } }) do
+    local control = button(settings, choice[2], 0, -275, choice[3], function()
+        if db then
+            db.compactScrollMode = choice[1]
+            syncScrollMode()
+            resetMarquee()
+        end
+    end)
+    control:ClearAllPoints()
+    if index == 1 then
+        control:SetPoint("TOPRIGHT", 0, -275)
+    else
+        control:SetPoint("TOPRIGHT", scrollModes[index - 1], "TOPLEFT", 1, 0)
     end
-    local mode = scrollMode()
-    db.compactScrollMode = mode == "loop" and "bounce" or (mode == "bounce" and "static" or "loop")
-    syncScrollMode()
-    resetMarquee()
-end)
-font(settings, "GameFontDisableSmall", 280, -309, 270):SetText("Click to cycle. Your choice is saved.")
+    control.mode = choice[1]
+    scrollModes[index] = control
+end
 
-local titleTooltipCheck = checkbox(-330, "Show title tooltip", function(self)
+local titleTooltipCheck = checkbox(-304, "Show title tooltip", function(self)
     if not db then
         return
     end
@@ -1291,14 +1339,15 @@ local titleTooltipCheck = checkbox(-330, "Show title tooltip", function(self)
         hideTitleTooltip()
     end
 end)
-local elapsedOnlyCheck = checkbox(-356, "Show elapsed time only", function(self)
+local elapsedOnlyCheck = checkbox(-338, "Show elapsed time only", function(self)
     if not db then
         return
     end
     db.compactElapsedOnly = self:GetChecked() and true or false
     updateCompactStatus()
 end)
-button(settings, "Reset Position", 280, -330, 270, function()
+rowLabel(settings, "Position", -372)
+local resetButton = button(settings, "Reset", 0, -377, 80, function()
     finishCompactMove()
     hideTitleTooltip()
     compact:ClearAllPoints()
@@ -1307,49 +1356,45 @@ button(settings, "Reset Position", 280, -330, 270, function()
         db.compactPosition = nil
     end
 end)
+resetButton:ClearAllPoints()
+resetButton:SetPoint("TOPRIGHT", 0, -377)
 
-section("Full player", -396)
-local fullOpacityLabel = font(settings, "GameFontHighlightSmall", 24, -427, 240)
-local fullOpacitySlider = CreateFrame("Slider", nil, settings, "OptionsSliderTemplate")
-fullOpacitySlider:SetPoint("TOPLEFT", 280, -426)
-fullOpacitySlider:SetSize(270, 16)
-fullOpacitySlider:SetMinMaxValues(33, 100)
-fullOpacitySlider:SetValueStep(1)
-if fullOpacitySlider.SetObeyStepOnDrag then
-    fullOpacitySlider:SetObeyStepOnDrag(true)
-end
-fullOpacitySlider:SetScript("OnValueChanged", function(self, value)
+section(settings, "Full player", -418)
+rowLabel(settings, "Opacity", -436)
+local fullOpacitySlider = slider(settings, -436, 33, function(self, value)
     local alpha = opacity(math.floor(value + 0.5) / 100, 0.33, 1)
-    fullOpacityLabel:SetText("Opacity: " .. math.floor(alpha * 100 + 0.5) .. "%")
+    self.value:SetText(math.floor(alpha * 100 + 0.5) .. "%")
     if db and not opacityInitializing then
         db.fullPlayerOpacity = alpha
     end
     f:SetAlpha(alpha)
 end)
-flatSlider(fullOpacitySlider)
-local compactOnCloseCheck = checkbox(-450, "Switch to compact when closing", function(self)
+local compactOnCloseCheck = checkbox(-470, "Switch to compact when closing", function(self)
     if db then
         db.compactOnClose = self:GetChecked() and true or false
     end
 end)
 
-section("Sound", -490)
+section(settings, "Sound", -516)
 local syncBackgroundAudio
-local backgroundAudioCheck = checkbox(-521, "Allow music in background *", function(self)
+local backgroundAudioCheck = checkbox(-534, "Allow music in background", function(self)
     SetCVar("Sound_EnableSoundWhenGameIsInBG", self:GetChecked() and "1" or "0")
     syncBackgroundAudio()
 end)
-local backgroundAudioNote = font(settings, "GameFontDisableSmall", 50, -548, 505)
+local backgroundAudioNote = font(settings, "GameFontDisableSmall", 22, -566, 500)
 backgroundAudioNote:SetWordWrap(true)
 backgroundAudioNote:SetText(
-    "* Recommended to prevent MP3 interruptions when switching away from WoW. "
-        .. "Changes WoW's Sound in Background setting for all game audio."
+    "Recommended, so your MP3s keep playing when you switch away from WoW. "
+        .. "It changes WoW's Sound in Background setting for all game audio."
 )
 
 syncBackgroundAudio = function()
     backgroundAudioCheck:SetChecked(GetCVar("Sound_EnableSoundWhenGameIsInBG") == "1")
 end
-settings:HookScript("OnShow", syncBackgroundAudio)
+settings:HookScript("OnShow", function(self)
+    syncBackgroundAudio()
+    fitRules(self)
+end)
 
 showTab("library")
 
@@ -1406,15 +1451,16 @@ helpPause:SetText(
 -- Flavor (own scope: keeps the main chunk under the 200-local limit)
 
 do
+local sweep = select(2, ...).sweep
 local syncFlavor
-font(flavor, "GameFontNormal", 20, -147, 555):SetText("Colors")
-local profileDropdown = style.Dropdown(flavor, 250)
-profileDropdown:SetPoint("TOPLEFT", 24, -168)
+section(flavor, "Flavor", -150)
+local profileDropdown = style.Dropdown(flavor, 380)
+profileDropdown:SetPoint("TOPLEFT", 22, -170)
 
 -- Saving swaps the dropdown for a name box in the same spot.
 local nameBox = CreateFrame("EditBox", nil, flavor, "InputBoxTemplate")
-nameBox:SetPoint("TOPLEFT", 28, -168)
-nameBox:SetSize(246, 24)
+nameBox:SetPoint("TOPLEFT", 26, -170)
+nameBox:SetSize(376, 26)
 nameBox:SetAutoFocus(false)
 nameBox:SetMaxLetters(32)
 style.EditBox(nameBox, "Name this profile")
@@ -1449,7 +1495,7 @@ local function saveProfile()
     say((replacing and "Updated" or "Saved") .. " color profile \"" .. safe(name) .. "\".")
     syncFlavor()
 end
-saveButton = button(flavor, "Save as...", 282, -168, 90, saveProfile)
+saveButton = button(flavor, "Save as...", 412, -171, 90, saveProfile)
 cancelSave = style.IconButton(flavor, "close", 24, 12)
 cancelSave:SetPoint("LEFT", saveButton, "RIGHT", 6, 0)
 cancelSave:SetScript("OnClick", function() setSaving(false) end)
@@ -1517,15 +1563,25 @@ profileDropdown.onDelete = function(item)
     end
 end
 
-local colorNote = font(flavor, "GameFontDisableSmall", 24, -202, 550)
+local preview = sweep.Bar(flavor, 3, 0, 0, function()
+    local background = style.Color("background")
+    return { background[1] * 2.2, background[2] * 2.1, background[3] * 2.4, 1 }
+end)
+preview:SetPoint("TOPLEFT", 22, -208)
+preview:SetWidth(480)
+preview:SetFraction(1)
+font(flavor, "GameFontDisableSmall", 22, -218, 480):SetText("The progress bar's sweep comes with the flavor.")
+
+section(flavor, "Colors", -252)
 local swatches = {}
 
 for index, entry in ipairs(style.colorNames) do
     local column, line = (index - 1) % 2, math.floor((index - 1) / 2)
-    local x, y = 26 + column * 270, -224 - line * 30
-    local swatch = style.Swatch(flavor, 22)
+    local x, y = 22 + column * 270, -272 - line * 32
+    local swatch = style.Swatch(flavor, 18)
     swatch:SetPoint("TOPLEFT", x, y)
-    swatch.label = font(flavor, "GameFontHighlightSmall", x + 32, y - 5, 230)
+    swatch.label = style.Font(font(flavor, "GameFontHighlightSmall", x + 30, y - 3, 230), 12)
+    swatch.label:SetTextColor(0.85, 0.83, 0.89)
     swatch.label:SetText(entry.label)
     swatch:SetScript("OnClick", function()
         if not style.PickColor(entry.key, function() syncFlavor() end) then
@@ -1545,7 +1601,9 @@ for index, entry in ipairs(style.colorNames) do
     swatches[#swatches + 1] = swatch
 end
 
-button(flavor, "Restore default colors", 24, -324, 200, function()
+local colorNote = font(flavor, "GameFontDisableSmall", 22, -374, 480)
+
+button(flavor, "Restore default colors", 22, -400, 180, function()
     style.RestoreColors()
     syncFlavor()
     say("Colors restored to the default, Soulstone.")
@@ -1573,10 +1631,11 @@ syncFlavor = function()
         local color = style.Color(swatch.key)
         swatch:SetColor(color[1], color[2], color[3])
     end
-    colorNote:SetText("Pick a preset or profile above, or click a swatch to change one color.")
+    colorNote:SetText("Click a swatch to change one color.")
 end
-flavor:SetScript("OnShow", function()
+flavor:SetScript("OnShow", function(self)
     syncFlavor()
+    fitRules(self)
 end)
 flavor:HookScript("OnHide", function()
     if nameBox:IsShown() then
@@ -1594,72 +1653,76 @@ end)
 
 do
 local ui = {}
+local sweep = select(2, ...).sweep
 
 local function maliText(parent, size, weight, template)
     return style.Font(parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlight"), size, weight)
 end
 
--- Shuffle and Repeat: a flat button with an icon and a label; the icon lights up when on.
-local function toggleButton(iconName, caption, width)
-    local toggle = CreateFrame("Button", nil, f)
-    toggle:SetSize(width, 24)
-    toggle.icon = toggle:CreateTexture(nil, "ARTWORK")
-    toggle.icon:SetPoint("LEFT", 8, 0)
-    toggle.icon:SetSize(14, 14)
-    toggle.icon:SetTexture(style.Icon(iconName))
-    toggle.label = maliText(toggle, 11, "regular", "GameFontHighlightSmall")
-    toggle.label:SetPoint("LEFT", toggle.icon, "RIGHT", 6, 0)
-    toggle.label:SetText(caption)
-    style.Button(toggle)
+-- Shuffle and Repeat: icon buttons. When on, the icon takes the accent color and a
+-- short dash sits under it; the names stay in the tooltips.
+local function toggleButton(iconName, caption)
+    local toggle = style.IconButton(f, iconName, 32, 16)
+    toggle.dash = toggle:CreateTexture(nil, "OVERLAY")
+    toggle.dash:SetSize(6, 2)
+    toggle.dash:SetPoint("BOTTOM", 0, 3)
     local function paint(self)
-        local color = { 0.9, 0.88, 0.84 }
-        if not self:IsEnabled() then
-            color = { 0.4, 0.39, 0.42 }
-        elseif self.hovered then
-            color = { 1, 0.97, 0.9 }
-        end
-        self.label:SetTextColor(color[1], color[2], color[3])
-        local icon = self.on and self:IsEnabled() and style.Color("accent") or color
-        self.icon:SetVertexColor(icon[1], icon[2], icon[3])
+        local accent = style.Color("accent")
+        local lit = self.on and self:IsEnabled()
+        self.maliTint = lit and accent or nil
+        self.dash:SetColorTexture(accent[1], accent[2], accent[3], 1)
+        self.dash:SetShown(lit and true or false)
+        style.SetIconActive(self, false)
     end
-    toggle:HookScript("OnEnter", function(self) self.hovered = true paint(self) end)
-    toggle:HookScript("OnLeave", function(self) self.hovered = false paint(self) end)
     toggle:HookScript("OnEnable", paint)
     toggle:HookScript("OnDisable", paint)
+    toggle:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(caption .. (self.on and ": on" or ": off"))
+        GameTooltip:Show()
+    end)
+    toggle:HookScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     function toggle:SetOn(on)
-        self.on = on and true or false
-        style.SetButtonActive(self, self.on)
-        paint(self)
+        on = on and true or false
+        if on ~= self.on then
+            self.on = on
+            paint(self)
+        end
     end
     style.OnApply(function() paint(toggle) end)
     paint(toggle)
     return toggle
 end
 
+-- Lines stop short of the window's edges, so they read as spacing rather than boxes.
 local function maliLine(parent, y)
     local line = parent:CreateTexture(nil, "ARTWORK")
-    line:SetPoint("TOPLEFT", 1, y)
-    line:SetPoint("TOPRIGHT", -1, y)
+    line:SetPoint("TOPLEFT", 22, y)
+    line:SetPoint("TOPRIGHT", -22, y)
     line:SetHeight(1)
     return line
 end
 
 local MALI_HEIGHT = 724
-ui.dividers = { maliLine(f, -36), maliLine(f, -98) }
-ui.bottomLine = f:CreateTexture(nil, "ARTWORK")
-ui.bottomLine:SetPoint("BOTTOMLEFT", 1, 52)
-ui.bottomLine:SetPoint("BOTTOMRIGHT", -1, 52)
-ui.bottomLine:SetHeight(1)
-ui.dividers[#ui.dividers + 1] = ui.bottomLine
+ui.dividers = { maliLine(f, -168) }
+-- Under the now playing area and above the transport bar, the lines glow faintly in
+-- the flavor's sweep, so the progress bar stays the brightest thing in the window.
+for _, spot in ipairs({ { "TOPLEFT", "TOPRIGHT", -126 }, { "BOTTOMLEFT", "BOTTOMRIGHT", 64 } }) do
+    local line = sweep.Line(f, 0.4)
+    line:SetPoint(spot[1], 22, spot[3])
+    line:SetPoint(spot[2], -22, spot[3])
+end
 
 -- Header: title (already made with the panel), compact and close icons.
-ui.headerClose = style.IconButton(f, "close", 22, 14)
-ui.headerClose:SetPoint("TOPRIGHT", -8, -7)
+ui.headerClose = style.IconButton(f, "close", 24, 14)
+ui.headerClose:SetPoint("TOPRIGHT", -14, -10)
 ui.headerClose:SetScript("OnClick", function()
     f:Hide()
 end)
-ui.headerCompact = style.IconButton(f, "compact", 22, 14)
-ui.headerCompact:SetPoint("RIGHT", ui.headerClose, "LEFT", -4, 0)
+ui.headerCompact = style.IconButton(f, "compact", 24, 14)
+ui.headerCompact:SetPoint("RIGHT", ui.headerClose, "LEFT", -6, 0)
 ui.headerCompact:SetScript("OnClick", function()
     setCompact(true)
 end)
@@ -1676,58 +1739,52 @@ end
 
 -- Now playing: ui.badge, place path, title, elapsed / progress / total.
 ui.badge = CreateFrame("Frame", nil, f)
-ui.badge:SetPoint("TOPLEFT", 14, -46)
-ui.badge:SetSize(42, 42)
-ui.badgeEdges = {}
-for _, sides in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" },
-    { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-    local edge = ui.badge:CreateTexture(nil, "BORDER")
-    edge:SetPoint(sides[1])
-    edge:SetPoint(sides[2])
-    if #ui.badgeEdges < 2 then edge:SetHeight(1) else edge:SetWidth(1) end
-    ui.badgeEdges[#ui.badgeEdges + 1] = edge
-end
+ui.badge:SetPoint("TOPLEFT", 22, -48)
+ui.badge:SetSize(44, 44)
+ui.badgeTile = ui.badge:CreateTexture(nil, "BACKGROUND")
+ui.badgeTile:SetAllPoints()
 ui.badgeIcon = ui.badge:CreateTexture(nil, "ARTWORK")
 ui.badgeIcon:SetPoint("CENTER")
 ui.badgeIcon:SetSize(22, 22)
-ui.badgeIcon:SetTexture(style.Icon("music"))
+style.SetIcon(ui.badgeIcon, "music")
 
 ui.nowPath = maliText(f, 11)
-ui.nowPath:SetPoint("TOPLEFT", 68, -46)
-ui.nowPath:SetPoint("RIGHT", -16, 0)
+ui.nowPath:SetPoint("TOPLEFT", 78, -50)
+ui.nowPath:SetPoint("RIGHT", -22, 0)
 ui.nowPath:SetJustifyH("LEFT")
 ui.nowPath:SetWordWrap(false)
-ui.nowTitle = maliText(f, 15, "medium")
-ui.nowTitle:SetPoint("TOPLEFT", 68, -61)
-ui.nowTitle:SetPoint("RIGHT", -16, 0)
+ui.nowTitle = maliText(f, 16, "medium")
+ui.nowTitle:SetPoint("TOPLEFT", 78, -65)
+ui.nowTitle:SetPoint("RIGHT", -22, 0)
 ui.nowTitle:SetJustifyH("LEFT")
 ui.nowTitle:SetWordWrap(false)
 ui.nowElapsed = maliText(f, 11)
-ui.nowElapsed:SetPoint("TOPLEFT", 68, -81)
-ui.nowElapsed:SetWidth(44)
+ui.nowElapsed:SetPoint("TOPLEFT", 22, -100)
+ui.nowElapsed:SetWidth(40)
 ui.nowElapsed:SetJustifyH("LEFT")
 ui.nowTotal = maliText(f, 11)
-ui.nowTotal:SetPoint("TOPRIGHT", -16, -81)
-ui.nowTotal:SetWidth(52)
+ui.nowTotal:SetPoint("TOPRIGHT", -22, -100)
+ui.nowTotal:SetWidth(44)
 ui.nowTotal:SetJustifyH("RIGHT")
-ui.nowBar = CreateFrame("StatusBar", nil, f)
+
+local function barTrack()
+    local background = style.Color("background")
+    return { background[1] * 2.2, background[2] * 2.1, background[3] * 2.4, 1 }
+end
+
+ui.nowBar = sweep.Bar(f, 3, 44, 21, barTrack)
 ui.nowBar:SetPoint("LEFT", ui.nowElapsed, "RIGHT", 4, 0)
-ui.nowBar:SetPoint("RIGHT", ui.nowTotal, "LEFT", -6, 0)
-ui.nowBar:SetHeight(3)
-ui.nowBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-ui.nowBar:SetMinMaxValues(0, 1)
-ui.nowBarBack = ui.nowBar:CreateTexture(nil, "BACKGROUND")
-ui.nowBarBack:SetAllPoints()
+ui.nowBar:SetPoint("RIGHT", ui.nowTotal, "LEFT", -8, 0)
 
 -- Transport bar.
-ui.barPrevious = style.IconButton(f, "prev", 30, 16)
-ui.barPrevious:SetPoint("BOTTOMLEFT", 14, 11)
+ui.barPrevious = style.IconButton(f, "prev", 32, 16)
+ui.barPrevious:SetPoint("BOTTOMLEFT", 22, 16)
 ui.barPrevious:SetScript("OnClick", function()
     advance(-1, false)
 end)
-ui.barPlay = style.IconButton(f, "play", 36, 18)
+ui.barPlay = style.IconButton(f, "play", 32, 16)
 style.SetIconActive(ui.barPlay, true)
-ui.barPlay:SetPoint("LEFT", ui.barPrevious, "RIGHT", 4, 0)
+ui.barPlay:SetPoint("LEFT", ui.barPrevious, "RIGHT", 6, 0)
 ui.barPlay:SetScript("OnClick", function()
     if playing then
         stop()
@@ -1735,25 +1792,55 @@ ui.barPlay:SetScript("OnClick", function()
         playSelected()
     end
 end)
-ui.barNext = style.IconButton(f, "next", 30, 16)
-ui.barNext:SetPoint("LEFT", ui.barPlay, "RIGHT", 4, 0)
+ui.barNext = style.IconButton(f, "next", 32, 16)
+ui.barNext:SetPoint("LEFT", ui.barPlay, "RIGHT", 6, 0)
 ui.barNext:SetScript("OnClick", function()
     advance(1, false)
 end)
-ui.shuffleToggle = toggleButton("shuffle", "Shuffle", 82)
-ui.shuffleToggle:SetPoint("LEFT", ui.barNext, "RIGHT", 14, 0)
+ui.barSeparator = f:CreateTexture(nil, "ARTWORK")
+ui.barSeparator:SetSize(1, 18)
+ui.barSeparator:SetPoint("LEFT", ui.barNext, "RIGHT", 16, 0)
+ui.dividers[#ui.dividers + 1] = ui.barSeparator
+ui.shuffleToggle = toggleButton("shuffle", "Shuffle")
+ui.shuffleToggle:SetPoint("LEFT", ui.barSeparator, "RIGHT", 14, 0)
 ui.shuffleToggle:SetScript("OnClick", function()
     togglePlaybackSetting("shuffle", "mali bar")
 end)
-ui.repeatToggle = toggleButton("repeat", "Repeat", 80)
-ui.repeatToggle:SetPoint("LEFT", ui.shuffleToggle, "RIGHT", 6, 0)
+ui.repeatToggle = toggleButton("repeat", "Repeat")
+ui.repeatToggle:SetPoint("LEFT", ui.shuffleToggle, "RIGHT", 4, 0)
 ui.repeatToggle:SetScript("OnClick", function()
     togglePlaybackSetting("repeatTrack", "mali bar")
 end)
 
 -- Volume: ui.speaker mutes / unmutes music; ui.slim slider sets music volume.
-ui.speaker = style.IconButton(f, "volume", 26, 16)
-ui.speaker:SetPoint("BOTTOMRIGHT", -204, 13)
+ui.slimText = maliText(f, 11)
+ui.slimText:SetPoint("RIGHT", f, "BOTTOMRIGHT", -22, 32)
+ui.slimText:SetWidth(36)
+ui.slimText:SetJustifyH("RIGHT")
+ui.slim = CreateFrame("Slider", nil, f)
+ui.slim:SetOrientation("HORIZONTAL")
+ui.slim:SetPoint("RIGHT", ui.slimText, "LEFT", -10, 0)
+ui.slim:SetSize(120, 16)
+ui.slim:SetMinMaxValues(0, 100)
+ui.slim:SetValueStep(1)
+if ui.slim.SetObeyStepOnDrag then
+    ui.slim:SetObeyStepOnDrag(true)
+end
+ui.slim:EnableMouseWheel(true)
+ui.slimTrack = ui.slim:CreateTexture(nil, "BACKGROUND")
+ui.slimTrack:SetPoint("LEFT")
+ui.slimTrack:SetPoint("RIGHT")
+ui.slimTrack:SetHeight(2)
+ui.slimThumb = ui.slim:CreateTexture(nil, "OVERLAY")
+ui.slimThumb:SetTexture(style.MEDIA .. "knob")
+ui.slimThumb:SetSize(10, 10)
+ui.slim:SetThumbTexture(ui.slimThumb)
+ui.slimFill = ui.slim:CreateTexture(nil, "ARTWORK")
+ui.slimFill:SetPoint("LEFT", ui.slimTrack, "LEFT")
+ui.slimFill:SetPoint("RIGHT", ui.slimThumb, "CENTER")
+ui.slimFill:SetHeight(2)
+ui.speaker = style.IconButton(f, "volume", 32, 16)
+ui.speaker:SetPoint("RIGHT", ui.slim, "LEFT", -6, 0)
 ui.speaker:SetScript("OnClick", function()
     SetCVar("Sound_EnableMusic", GetCVar("Sound_EnableMusic") == "1" and "0" or "1")
     syncMusicToggle()
@@ -1769,31 +1856,6 @@ end)
 ui.speaker:HookScript("OnLeave", function()
     GameTooltip:Hide()
 end)
-ui.slim = CreateFrame("Slider", nil, f)
-ui.slim:SetOrientation("HORIZONTAL")
-ui.slim:SetPoint("LEFT", ui.speaker, "RIGHT", 6, 0)
-ui.slim:SetSize(116, 16)
-ui.slim:SetMinMaxValues(0, 100)
-ui.slim:SetValueStep(1)
-if ui.slim.SetObeyStepOnDrag then
-    ui.slim:SetObeyStepOnDrag(true)
-end
-ui.slim:EnableMouseWheel(true)
-ui.slimTrack = ui.slim:CreateTexture(nil, "BACKGROUND")
-ui.slimTrack:SetPoint("LEFT")
-ui.slimTrack:SetPoint("RIGHT")
-ui.slimTrack:SetHeight(3)
-ui.slimThumb = ui.slim:CreateTexture(nil, "OVERLAY")
-ui.slimThumb:SetSize(6, 12)
-ui.slim:SetThumbTexture(ui.slimThumb)
-ui.slimFill = ui.slim:CreateTexture(nil, "ARTWORK")
-ui.slimFill:SetPoint("LEFT", ui.slimTrack, "LEFT")
-ui.slimFill:SetPoint("RIGHT", ui.slimThumb, "CENTER")
-ui.slimFill:SetHeight(3)
-ui.slimText = maliText(f, 11)
-ui.slimText:SetPoint("LEFT", ui.slim, "RIGHT", 8, 0)
-ui.slimText:SetWidth(44)
-ui.slimText:SetJustifyH("LEFT")
 ui.slimSyncing = false
 ui.slim:SetScript("OnValueChanged", function(_, value)
     if not ui.slimSyncing then
@@ -1813,20 +1875,41 @@ maliSyncVolume = function()
 end
 
 -- Compact player (Mali): expand icon, previous / play-stop / next, progress line.
-ui.compactExpand = style.IconButton(compact, "expand", 20, 12)
-ui.compactExpand:SetPoint("TOPRIGHT", -5, -5)
+-- Its buttons are bare icons: no outline, just white under the mouse.
+local function quietButton(iconName, size, iconSize)
+    local control = CreateFrame("Button", nil, compact)
+    control:SetSize(size, size)
+    control.icon = control:CreateTexture(nil, "ARTWORK")
+    control.icon:SetPoint("CENTER")
+    control.icon:SetSize(iconSize, iconSize)
+    function control:SetIcon(name)
+        style.SetIcon(self.icon, name)
+    end
+    control:SetIcon(iconName)
+    local function paint(self, lit)
+        local color = lit and { 1, 1, 1 } or { 0.74, 0.7, 0.8 }
+        self.icon:SetVertexColor(color[1], color[2], color[3])
+    end
+    control:HookScript("OnEnter", function(self) paint(self, true) end)
+    control:HookScript("OnLeave", function(self) paint(self, false) end)
+    paint(control, false)
+    return control
+end
+
+ui.compactExpand = quietButton("expand", 18, 11)
+ui.compactExpand:SetPoint("TOPRIGHT", -7, -7)
 ui.compactExpand:SetScript("OnClick", function()
     showTab("library")
     setCompact(false)
 end)
 hoverHandlers(ui.compactExpand, "Open full player")
-ui.compactNext = style.IconButton(compact, "next", 22, 13)
-ui.compactNext:SetPoint("BOTTOMRIGHT", -10, 7)
+ui.compactNext = quietButton("next", 22, 13)
+ui.compactNext:SetPoint("BOTTOMRIGHT", -10, 8)
 ui.compactNext:SetScript("OnClick", function()
     advance(1, false)
 end)
 hoverHandlers(ui.compactNext)
-ui.compactPlay = style.IconButton(compact, "play", 22, 13)
+ui.compactPlay = quietButton("play", 22, 13)
 ui.compactPlay:SetPoint("RIGHT", ui.compactNext, "LEFT", -2, 0)
 ui.compactPlay:SetScript("OnClick", function()
     if playing then
@@ -1836,28 +1919,27 @@ ui.compactPlay:SetScript("OnClick", function()
     end
 end)
 hoverHandlers(ui.compactPlay)
-ui.compactPrevious = style.IconButton(compact, "prev", 22, 13)
+ui.compactPrevious = quietButton("prev", 22, 13)
 ui.compactPrevious:SetPoint("RIGHT", ui.compactPlay, "LEFT", -2, 0)
 ui.compactPrevious:SetScript("OnClick", function()
     advance(-1, false)
 end)
 hoverHandlers(ui.compactPrevious)
-ui.compactLine = CreateFrame("StatusBar", nil, compact)
+ui.compactLine = sweep.Bar(compact, 2, 32, 15, function()
+    local background = style.Color("background")
+    return { background[1] * 2.2, background[2] * 2.1, background[3] * 2.4, 0.9 }
+end)
 ui.compactLine:SetPoint("BOTTOMLEFT", 1, 1)
 ui.compactLine:SetPoint("BOTTOMRIGHT", -1, 1)
-ui.compactLine:SetHeight(2)
-ui.compactLine:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-ui.compactLine:SetMinMaxValues(0, 1)
 
--- Resizing: the main window and the compact player width.
-
-if f.SetResizeBounds then
-    f:SetResizeBounds(600, 520, 1400, 1400)
-elseif f.SetMinResize then
-    f:SetMinResize(600, 520)
-    f:SetMaxResize(1400, 1400)
-end
-f:SetResizable(true)
+-- Resizing: the main window, which stops at the screen edge, and the compact player width.
+select(2, ...).ui.Resizable(f, { 600, 520, 1400, 1400 }, {
+    onSave = function(width, height)
+        if db then
+            db.fullSize = { width, height }
+        end
+    end,
+})
 
 local function makeGrip(parent, size)
     local grip = CreateFrame("Button", nil, parent)
@@ -1869,20 +1951,6 @@ local function makeGrip(parent, size)
     grip:SetFrameLevel(parent:GetFrameLevel() + 20)
     return grip
 end
-
-ui.fullGrip = makeGrip(f, 16)
-ui.fullGrip:SetScript("OnMouseDown", function(_, which)
-    if which == "LeftButton" then
-        f:StartSizing("BOTTOMRIGHT")
-    end
-end)
-ui.fullGrip:SetScript("OnMouseUp", function()
-    f:StopMovingOrSizing()
-    if db then
-        db.fullSize = { math.floor(f:GetWidth() + 0.5), math.floor(f:GetHeight() + 0.5) }
-    end
-    savePosition(f, "position")
-end)
 
 -- Settings, Flavor and Help scroll when the window is shorter than their content.
 local function shiftContent(frame, dy, belowY)
@@ -1912,8 +1980,8 @@ end
 ui.views = {}
 local function scrollTab(content, name, height)
     local view = CreateFrame("ScrollFrame", "MaliMusicPlayer" .. name .. "View", f, "UIPanelScrollFrameTemplate")
-    view:SetPoint("TOPLEFT", 0, -138)
-    view:SetPoint("BOTTOMRIGHT", -30, 40)
+    view:SetPoint("TOPLEFT", 0, -172)
+    view:SetPoint("BOTTOMRIGHT", -22, 70)
     view:Hide()
     content:SetParent(view)
     content:ClearAllPoints()
@@ -1932,21 +2000,22 @@ local function scrollTab(content, name, height)
     content.view = view
     ui.views[#ui.views + 1] = { view = view, content = content }
 end
-scrollTab(settings, "Settings", 450)
-scrollTab(flavor, "Flavor", 230)
+scrollTab(settings, "Settings", 470)
+scrollTab(flavor, "Flavor", 300)
 scrollTab(help, "Help", 470)
 
 layout = function()
     scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT", 16, -178)
-    scroll:SetPoint("BOTTOMRIGHT", -41, 60)
+    scroll:SetPoint("TOPLEFT", 22, -242)
+    scroll:SetPoint("BOTTOMRIGHT", -22, 74)
     for _, entry in ipairs(ui.views) do
         entry.view:ClearAllPoints()
-        entry.view:SetPoint("TOPLEFT", 0, -138)
-        entry.view:SetPoint("BOTTOMRIGHT", -30, 58)
-        entry.content:SetWidth(math.max(560, (f:GetWidth() or 610) - 40))
+        entry.view:SetPoint("TOPLEFT", 0, -172)
+        entry.view:SetPoint("BOTTOMRIGHT", -22, 70)
+        entry.content:SetWidth(math.max(578, (f:GetWidth() or 610) - 22))
     end
-    local height = scroll:GetHeight() or 0
+    -- Mid-resize the list can still report its old height, so go by the window's.
+    local height = (f:GetHeight() or 0) - 242 - 74
     visibleRows = height > ROW_HEIGHT and math.floor(height / ROW_HEIGHT) or VISIBLE_ROWS
     refresh()
 end
@@ -2012,8 +2081,8 @@ maliUpdate = function()
     ui.nowElapsed:SetText(clock(elapsed))
     ui.nowTotal:SetText(duration > 0 and clock(duration) or "--:--")
     local fraction = duration > 0 and math.min(1, elapsed / duration) or 0
-    ui.nowBar:SetValue(fraction)
-    ui.compactLine:SetValue(fraction)
+    ui.nowBar:SetFraction(fraction)
+    ui.compactLine:SetFraction(fraction)
     ui.compactLine:SetShown(playing and duration > 0)
     local icon = playing and "stop" or "play"
     ui.barPlay:SetIcon(icon)
@@ -2033,25 +2102,25 @@ style.OnApply(function()
     f:SetSize(size and size[1] or 610, size and size[2] or MALI_HEIGHT)
     layout()
     local accent, border, background = style.Color("accent"), style.Color("border"), style.Color("background")
+    local secondary = style.Color("secondary")
     for _, line in ipairs(ui.dividers) do
-        line:SetColorTexture(border[1], border[2], border[3], 0.6)
+        line:SetColorTexture(border[1], border[2], border[3], 0.45)
     end
-    for _, edge in ipairs(ui.badgeEdges) do
-        edge:SetColorTexture(border[1], border[2], border[3], 1)
+    for _, rule in ipairs(sectionRules) do
+        rule:SetColorTexture(border[1], border[2], border[3], 0.45)
     end
+    ui.badgeTile:SetColorTexture(background[1] * 2, background[2] * 2, background[3] * 2, 1)
     ui.badgeIcon:SetVertexColor(accent[1], accent[2], accent[3])
-    ui.nowPath:SetTextColor(0.6, 0.58, 0.64)
+    ui.nowPath:SetTextColor(0.56, 0.53, 0.62)
     ui.nowTitle:SetTextColor(1, 1, 1)
-    ui.nowElapsed:SetTextColor(accent[1], accent[2], accent[3])
-    ui.nowTotal:SetTextColor(0.6, 0.58, 0.64)
-    ui.nowBar:SetStatusBarColor(accent[1], accent[2], accent[3])
-    ui.nowBarBack:SetColorTexture(background[1] * 2.2, background[2] * 2.1, background[3] * 2.4, 1)
+    ui.nowElapsed:SetTextColor(secondary[1], secondary[2], secondary[3])
+    ui.nowTotal:SetTextColor(0.56, 0.53, 0.62)
     ui.slimTrack:SetColorTexture(background[1] * 2.2, background[2] * 2.1, background[3] * 2.4, 1)
     ui.slimFill:SetColorTexture(accent[1], accent[2], accent[3], 1)
-    ui.slimThumb:SetColorTexture(0.9, 0.88, 0.84, 1)
-    ui.slimText:SetTextColor(0.66, 0.64, 0.7)
-    ui.compactLine:SetStatusBarColor(accent[1], accent[2], accent[3])
-    compactTime:SetTextColor(accent[1], accent[2], accent[3])
+    ui.slimThumb:SetVertexColor(0.91, 0.89, 0.94, 1)
+    ui.slimText:SetTextColor(0.56, 0.53, 0.62)
+    listLabel:SetTextColor(0.56, 0.53, 0.62)
+    resultCount:SetTextColor(0.56, 0.53, 0.62)
     resetMarquee()
     if currentTab then
         showTab(currentTab)
@@ -2560,7 +2629,7 @@ events:SetScript("OnEvent", function(self, event, name)
         textSlider:SetValue(db.compactTextOpacity * 100)
         buttonSlider:SetValue(db.compactButtonOpacity * 100)
         fullOpacitySlider:SetValue(db.fullPlayerOpacity * 100)
-        fullOpacityLabel:SetText("Opacity: " .. math.floor(db.fullPlayerOpacity * 100 + 0.5) .. "%")
+        fullOpacitySlider.value:SetText(math.floor(db.fullPlayerOpacity * 100 + 0.5) .. "%")
         f:SetAlpha(db.fullPlayerOpacity)
         opacityInitializing = false
         style.Apply()

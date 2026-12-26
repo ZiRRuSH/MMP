@@ -1,5 +1,7 @@
 # 🎵 MaliMusicPlayer
 
+![Version](https://img.shields.io/badge/version-1.3-b06cff) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-6cff9a)
+
 **Your music. Your adventures. Your soundtrack.**
 
 Swap WoW's background music for your own MP3 collection, or dive into the game's own soundtrack: capital themes, zone music, dungeon scores and tavern tunes, all sorted and ready to play. 🎧
@@ -26,7 +28,7 @@ Anyone with a music collection they'd love to quest to. And anyone who's ever wa
 
 <p align="center"><img src="docs/screenshots/compact-player.png" alt="Compact player"></p>
 
-- 🎨 **Themes.** 12 color presets, from the default warlock Soulstone to Jazz 92 and Rave 99, plus your own saved color profiles, with a live preview as you tweak.
+- 🎨 **Themes.** 12 color presets, from the default warlock Soulstone to Jazz 92 and Rave 99, plus your own saved color profiles, with a live preview as you tweak. Each flavor brings its own color sweep to the progress bar.
 
 ## 🚀 Getting started
 
@@ -38,7 +40,7 @@ Anyone with a music collection they'd love to quest to. And anyone who's ever wa
    - 🐧 **Linux:** run `./UpdateLibrary.sh`
 4. **Play.** Restart WoW, make sure **MaliMusic** is enabled in the AddOns list, and type `/mmp`. 🎶
 
-Game Music needs no setup at all. It's built for **WoW Forever**; on other versions your MP3 player works as usual.
+Game Music needs no setup at all.
 
 ### 🛡️ Your music is safe from updates
 

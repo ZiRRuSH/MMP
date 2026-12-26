@@ -1,5 +1,15 @@
 # 📜 Changelog
 
+## 🌅 1.3 — Color sweeps
+
+- **Color sweeps.** The progress bar now fills through a band of color, dark to bright, with a small warm glow where it ends. Every flavor has its own: a violet-to-gold sunset for Soulstone, magenta to mint for Jazz 92, and so on. Your own colors get one too, made from your accent.
+- **A calmer full player.** More room to breathe, fewer boxes, quieter text. The playing track gets a soft highlight with a thin accent edge, and two dividers glow faintly in your flavor's colors.
+- **Shuffle and Repeat are icons now.** When one is on, it lights up with a small dash under it.
+- **The compact player matches.** A little more padding, a soft lilac timer, plain buttons that brighten under the mouse, and the color sweep along its bottom edge.
+- **Settings and Flavor, tidied.** Labels on the left, controls on the right, and title scrolling is now a simple three-way switch. The Flavor tab shows your flavor's sweep.
+- **The full player stops at the screen edge** when you resize it, so you can't lose the corner.
+- **"Fel" is now "Eldritch."** Same colors, new name.
+
 ## 🩹 1.2.2 — Clear text
 
 - **Fixed:** the window title and other text could come up blank the first time the player opened.
