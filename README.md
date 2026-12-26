@@ -82,6 +82,7 @@ Add MP3s → Run the updater → Restart WoW → Play
 | `/mmp game` | Open the Game Music tab |
 | `/mmp play` · `/mmp stop` · `/mmp next` · `/mmp prev` | Playback controls |
 | `/mmpdiag on` · `off` · `status` · `dump` | Audio diagnostics for bug reports |
+| `/mmpdiag fonts` | Lists any text that isn't drawing, for bug reports |
 
 ## ❓ Why no pause or seek?
 

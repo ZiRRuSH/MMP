@@ -1,11 +1,19 @@
 # 📜 Changelog
 
+## 🩹 1.2.2 — Clear text
+
+- **Fixed:** the window title and other text could come up blank the first time the player opened.
+- **`/mmpdiag fonts`** lists any text that isn't drawing, to help with bug reports.
+- **The music-off speaker** has a softer red, matching the other Mali add-ons.
+- **Fixed:** the full player opacity label now reads the same when the game loads as it does while you drag the slider.
+
 ## 🧩 1.2.1 — Family style
 
 - **Settings is just settings now.** The About section is gone, and the tab is grouped into **Compact player**, **Full player** and **Sound**.
 - **Flat sliders and checkboxes** on the Settings tab, in your theme's colors, to match the rest of the player.
 - **Shared Mali Style.** MaliMusicPlayer now uses the same style code as the other Mali add-ons. Your colors and saved profiles carry over on their own.
 - **Shuffle and Repeat** now light up their icon when they're on.
+- **Fixed:** the Flavor tab no longer shows a scroll bar when everything already fits.
 
 ## 🔮 1.2 — Soulstone
 

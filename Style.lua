@@ -107,6 +107,17 @@ function style.Init(savedVariables)
     db.colorProfiles = type(db.colorProfiles) == "table" and db.colorProfiles or {}
 end
 
+-- Call once after Init when a color key was renamed, so saved colors and profiles keep working.
+function style.RenameColorKey(old, new)
+    local function move(colors)
+        if type(colors) == "table" and colors[old] and not colors[new] then
+            colors[new], colors[old] = colors[old], nil
+        end
+    end
+    move(db.maliColors)
+    for _, profile in pairs(db.colorProfiles) do move(profile) end
+end
+
 function style.Color(key)
     local saved = db and db.maliColors[key]
     if type(saved) == "table" and saved[3] then
@@ -409,8 +420,55 @@ function style.SetText(fontString, text)
     fontString:SetText(text)
 end
 
-function style.RefreshFonts()
-    for fontString, info in pairs(fonts) do FontState(fontString, info) end
+function style.RefreshFonts(force)
+    for fontString, info in pairs(fonts) do
+        if force and style.UseInter() then
+            local original = info.original
+            fontString:SetFont(original[1], math.floor(info.size * style.Scale() + 0.5), original[3] or "")
+        end
+        FontState(fontString, info)
+    end
+end
+
+-- Some strings render blank until their font really changes. The first time a
+-- window opens, repaint everything and push fonts through the game font and back.
+function style.Prime(frame)
+    frame:HookScript("OnShow", function(self)
+        if not self.maliPrimed then
+            self.maliPrimed = true
+            style.Apply()
+            style.RefreshFonts(true)
+        else
+            style.RefreshFonts()
+        end
+    end)
+end
+
+function style.Settle()
+    if C_Timer and C_Timer.After then
+        C_Timer.After(1, function() style.RefreshFonts(true) end)
+    end
+end
+
+function style.Diagnose(print)
+    local bad, total = 0, 0
+    for fontString in pairs(fonts) do
+        local text = fontString:GetText()
+        if text and text ~= "" then
+            total = total + 1
+            local width = fontString:GetStringWidth() or 0
+            local file, size = fontString:GetFont()
+            local _, _, _, alpha = fontString:GetTextColor()
+            if width == 0 or (alpha or 1) == 0 or not file then
+                bad = bad + 1
+                local owner = fontString:GetParent()
+                print(string.format("%q in %s: font=%s size=%s width=%s alpha=%s visible=%s", text:sub(1, 30),
+                    tostring(fontString:GetName() or (owner and owner:GetName()) or "?"), tostring(file),
+                    tostring(size), tostring(width), tostring(alpha), tostring(fontString:IsVisible())))
+            end
+        end
+    end
+    print(string.format("Checked %d texts, %d not drawing. Inter %s.", total, bad, style.UseInter() and "on" or "off"))
 end
 
 function style.ApplyFont(fontString)
@@ -421,17 +479,17 @@ end
 
 -- Panels
 
+local function PanelState(frame, alpha)
+    if type(alpha) == "function" then alpha = alpha() end
+    local background, border = style.Color("background"), style.Color("border")
+    Paint(frame, { background[1], background[2], background[3], alpha or 0.98 }, border)
+end
+
 function style.Panel(frame, alpha)
     Flat(frame, 1)
     frame.maliFill:SetDrawLayer("BACKGROUND", -8)
     panels[frame] = alpha or 0.98
-    local background, border = style.Color("background"), style.Color("border")
-    Paint(frame, { background[1], background[2], background[3], panels[frame] }, border)
-end
-
-local function PanelState(frame, alpha)
-    local background, border = style.Color("background"), style.Color("border")
-    Paint(frame, { background[1], background[2], background[3], alpha }, border)
+    PanelState(frame, panels[frame])
 end
 
 -- Buttons
@@ -571,28 +629,23 @@ end
 
 local REST, BRIGHT = { 0.81, 0.78, 0.85 }, { 1, 1, 1 }
 
-local DANGER_FILL, DANGER_ICON = { 0.28, 0.05, 0.05, 1 }, { 1, 0.4, 0.4 }
-
 local function IconState(button)
     local accent, background = style.Color("accent"), style.Color("background")
+    local enabled = button:IsEnabled()
+    local active = enabled and button.maliActive
     local danger = button.maliDanger
-    local outline = button.maliHover or button.maliDown or button.maliActive or danger
+    local outline = button.maliHover or button.maliDown or active or danger
     ShowFlat(button, outline and true or false)
     local fill = { background[1] * 1.6, background[2] * 1.4, background[3] * 1.9, 1 }
-    if danger then
-        fill = DANGER_FILL
-    elseif button.maliDown then
+    local edge = danger and { 0.75, 0.3, 0.3, 1 } or accent
+    if button.maliDown then
         fill = { accent[1] * 0.3, accent[2] * 0.3, accent[3] * 0.3, 1 }
+    elseif active then
+        fill = { accent[1] * 0.12, accent[2] * 0.1, accent[3] * 0.1, 0.98 }
     end
-    Paint(button, fill, danger and DANGER or accent)
-    local tint = button.maliTint or REST
-    if danger then
-        tint = DANGER_ICON
-    elseif button.maliHover then
-        tint = BRIGHT
-    elseif button.maliActive then
-        tint = accent
-    end
+    Paint(button, fill, edge)
+    local tint = button.maliHover and BRIGHT or (danger and { 0.94, 0.62, 0.6 }) or (active and accent)
+        or button.maliTint or REST
     button.icon:SetVertexColor(tint[1], tint[2], tint[3], button:IsEnabled() and 1 or 0.35)
 end
 

@@ -426,6 +426,7 @@ style.Scroll(scroll)
 -- Compact Player
 
 local compact = CreateFrame("Frame", "MaliMusicPlayerCompact", UIParent)
+style.Prime(compact)
 compact:SetSize(250, 56)
 compact:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
 compact:SetMovable(true)
@@ -1128,6 +1129,7 @@ f:SetScript("OnShow", function()
     syncVolume()
     syncMusicToggle()
 end)
+style.Prime(f)
 
 -- Player Modes
 
@@ -2514,16 +2516,7 @@ events:SetScript("OnEvent", function(self, event, name)
         style.Init(db)
         db.uiStyle, db.maliFont = nil, nil
         if not db.secondaryMigrated then
-            local sets = { db.maliColors }
-            for _, colors in pairs(db.colorProfiles) do
-                sets[#sets + 1] = colors
-            end
-            for _, colors in ipairs(sets) do
-                if type(colors) == "table" then
-                    colors.secondary = colors.secondary or colors.openPlace
-                    colors.openPlace = nil
-                end
-            end
+            style.RenameColorKey("openPlace", "secondary")
             db.secondaryMigrated = true
         end
         trace("Startup: repeat=" .. tostring(db.repeatTrack) .. " shuffle=" .. tostring(db.shuffle))
@@ -2567,10 +2560,11 @@ events:SetScript("OnEvent", function(self, event, name)
         textSlider:SetValue(db.compactTextOpacity * 100)
         buttonSlider:SetValue(db.compactButtonOpacity * 100)
         fullOpacitySlider:SetValue(db.fullPlayerOpacity * 100)
-        fullOpacityLabel:SetText("Full player opacity: " .. math.floor(db.fullPlayerOpacity * 100 + 0.5) .. "%")
+        fullOpacityLabel:SetText("Opacity: " .. math.floor(db.fullPlayerOpacity * 100 + 0.5) .. "%")
         f:SetAlpha(db.fullPlayerOpacity)
         opacityInitializing = false
         style.Apply()
+        style.Settle()
         if type(db.gameDurations70959) == "table" then
             db.gameDurations = db.gameDurations or {}
             for id, seconds in pairs(db.gameDurations70959) do
@@ -2739,8 +2733,11 @@ SlashCmdList.MALIMUSICPLAYERDIAG = function(message)
             say("[audio] " .. entry)
         end
         return
+    elseif message == "fonts" then
+        style.Diagnose(function(line) say("[fonts] " .. line) end)
+        return
     elseif message ~= "status" and message ~= "" then
-        say("/mmpdiag on | off | status | dump")
+        say("/mmpdiag on | off | status | dump | fonts")
         return
     end
     local source = sourceOf(current or selected or 1)
