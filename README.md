@@ -12,7 +12,7 @@ A full player when you want it, a slim compact bar when you don't, and a look yo
 
 Anyone with a music collection they'd love to quest to. And anyone who's ever wanted the Ironforge theme without flying to Ironforge. 🍺
 
-<p align="center"><img src="docs/screenshots/main-player.png" alt="Main player"></p>
+<p align="center"><img src="docs/screenshots/game-music.png" alt="MaliMusicPlayer playing the game's own music"></p>
 
 ## ✨ Features
 
@@ -22,13 +22,13 @@ Anyone with a music collection they'd love to quest to. And anyone who's ever wa
 
 - 🗺️ **Game Music browser** *(WoW Forever)*. More than 400 of the game's music tracks, organized into Capitals, World Zones, Dungeons & Raids, Taverns & Inns and more. Intros and stingers sit right where they belong.
 
-<p align="center"><img src="docs/screenshots/game-music.png" alt="Game Music tab"></p>
-
 - 📻 **Compact player.** A slim bar with the track, time, progress and controls. Drag the corner to size it.
 
 <p align="center"><img src="docs/screenshots/compact-player.png" alt="Compact player"></p>
 
 - 🎨 **Themes.** 12 color presets, from the default warlock Soulstone to Jazz 92 and Rave 99, plus your own saved color profiles, with a live preview as you tweak. Each flavor brings its own color sweep to the progress bar.
+
+<p align="center"><img src="docs/screenshots/flavor.png" alt="Flavor tab on Rave 99"></p>
 
 ## 🚀 Getting started
 

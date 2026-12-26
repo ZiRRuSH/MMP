@@ -124,6 +124,10 @@ Game data thanks to [wago.tools](https://wago.tools). Mali Style uses the [Inter
 
 ---
 
+## 0.9a
+
+First test of the Game Music tab: the game's own soundtrack, ready to browse and play. It grew into 1.0.
+
 ## 0.8.9
 
 Previous stable release: MP3 library player with full and compact views.
