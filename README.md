@@ -1,6 +1,6 @@
 # 🎵 MaliMusicPlayer
 
-![Version](https://img.shields.io/badge/version-1.3-b06cff) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-6cff9a)
+![Version](https://img.shields.io/badge/version-1.3-b06cff) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
 
 **Your music. Your adventures. Your soundtrack.**
 
