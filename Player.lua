@@ -45,7 +45,7 @@ if type(catalog) == "table" and type(catalog.categories) == "table" then
             for _, entry in ipairs(sourcePlace.tracks or {}) do
                 if entry.id then
                     tracks[#tracks + 1] = { title = entry.title or tostring(entry.id), fileDataID = entry.id,
-                        place = place }
+                        duration = tonumber(entry.seconds), place = place }
                 end
             end
             place.last = #tracks

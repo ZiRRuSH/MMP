@@ -1,6 +1,6 @@
 # 🎵 MaliMusicPlayer
 
-![Version](https://img.shields.io/badge/version-1.3-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
+![Version](https://img.shields.io/badge/version-1.3.1-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
 
 **Your music. Your adventures. Your soundtrack.**
 
@@ -72,7 +72,6 @@ Add MP3s → Run the updater → Restart WoW → Play
 
 - Click a category or place to open it. The player remembers what you left open.
 - Previous, Next, Shuffle and Repeat stay within the place you're listening to, like a mini playlist.
-- Track lengths show `--:--` until a track has played through once.
 - Shared themes like Forest, Jungle and Mystery appear under every place that uses them.
 
 ### Slash commands

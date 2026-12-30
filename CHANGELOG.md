@@ -1,5 +1,12 @@
 # 📜 Changelog
 
+## 🏔️ 1.3.1 — New raid music
+
+- **Hyjal Summit and Barrow Deeps** are in the Game Music tab, under Dungeons & Raids, with the music the game plays in each.
+- **Barrow Deeps** keeps all 24 of its tracks in one entry, and **Dreambound Pinnacle**'s music now sits under Hyjal Summit, the raid it's part of.
+- **No more pile-up under T.** Places drop their "The", so Deadmines sits under D and Barrens under B, right where you'd look.
+- **Every game track knows its length** from the start, so no more `--:--` and the progress bar runs right the first time. If a track plays through and turns out longer or shorter, the player remembers the real length.
+
 ## 🌅 1.3 — Color sweeps
 
 - **Color sweeps.** The progress bar now fills through a band of color, dark to bright, with a small warm glow where it ends. Every flavor has its own: a violet-to-gold sunset for Soulstone, magenta to mint for Jazz 92, and so on. Your own colors get one too, made from your accent.
