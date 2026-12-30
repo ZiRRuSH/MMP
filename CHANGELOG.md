@@ -6,6 +6,7 @@
 - **Barrow Deeps** keeps all 24 of its tracks in one entry, and **Dreambound Pinnacle**'s music now sits under Hyjal Summit, the raid it's part of.
 - **No more pile-up under T.** Places drop their "The", so Deadmines sits under D and Barrens under B, right where you'd look.
 - **Every game track knows its length** from the start, so no more `--:--` and the progress bar runs right the first time. If a track plays through and turns out longer or shorter, the player remembers the real length.
+- **A brighter minimap tooltip.** The song that's playing stands out in peach, and the clicks are easier to read, in the same colors as the other Mali add-ons.
 
 ## 🌅 1.3 — Color sweeps
 

@@ -2300,6 +2300,17 @@ local function openFromMinimap(which)
     end
 end
 
+local function fillMinimapTooltip(tooltip)
+    if current and tracks[current] then
+        tooltip:AddLine("|cffd08fb0" .. (playing and "Playing:" or "Stopped:") .. "|r |cfff2b48c"
+            .. safe(label(tracks[current])) .. "|r", 1, 1, 1, true)
+        tooltip:AddLine(" ")
+    end
+    tooltip:AddLine("|cff8787edLeft-click|r|cffd6cdf2: full player|r")
+    tooltip:AddLine("|cff8787edRight-click|r|cffd6cdf2: compact player|r")
+    tooltip:AddLine("|cff8787edDrag|r|cffd6cdf2: move|r")
+end
+
 local function createStandardMinimapButton()
     local stub = _G.LibStub
     if not stub then
@@ -2330,13 +2341,7 @@ local function createStandardMinimapButton()
             end,
             OnTooltipShow = function(tooltip)
                 tooltip:AddLine("MaliMusicPlayer")
-                if current and tracks[current] then
-                    tooltip:AddLine((playing and "Playing: " or "Stopped: ") .. safe(label(tracks[current])),
-                        1, 1, 1, true)
-                end
-                tooltip:AddLine("Left-click: open full player", 0.75, 0.85, 1)
-                tooltip:AddLine("Right-click: open compact player", 0.75, 0.85, 1)
-                tooltip:AddLine("Drag to reposition", 0.75, 0.85, 1)
+                fillMinimapTooltip(tooltip)
             end,
         })
     end
@@ -2480,13 +2485,7 @@ local function createFallbackMinimapButton()
         end
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText("MaliMusicPlayer")
-        if current and tracks[current] then
-            GameTooltip:AddLine((playing and "Playing: " or "Stopped: ") .. safe(label(tracks[current])),
-                1, 1, 1, true)
-        end
-        GameTooltip:AddLine("Left-click: open full player", 0.75, 0.85, 1)
-        GameTooltip:AddLine("Right-click: open compact player", 0.75, 0.85, 1)
-        GameTooltip:AddLine("Drag to reposition", 0.75, 0.85, 1)
+        fillMinimapTooltip(GameTooltip)
         GameTooltip:Show()
     end)
     control:SetScript("OnLeave", function()
