@@ -88,7 +88,7 @@ local MIN_VOLUME_PERCENT = 0.1
 -- Utilities
 
 local function say(message)
-    print("|cff70cfffMaliMusicPlayer:|r " .. message)
+    print("|cffb06cffMMP:|r " .. message)
 end
 
 local function trace(message)
@@ -2304,7 +2304,6 @@ local function fillMinimapTooltip(tooltip)
     if current and tracks[current] then
         tooltip:AddLine("|cffd08fb0" .. (playing and "Playing:" or "Stopped:") .. "|r |cfff2b48c"
             .. safe(label(tracks[current])) .. "|r", 1, 1, 1, true)
-        tooltip:AddLine(" ")
     end
     tooltip:AddLine("|cff8787edLeft-click|r|cffd6cdf2: full player|r")
     tooltip:AddLine("|cff8787edRight-click|r|cffd6cdf2: compact player|r")

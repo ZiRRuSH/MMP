@@ -1,5 +1,10 @@
 # 📜 Changelog
 
+## ✨ 1.3.2 — Small touches
+
+- **MMP in chat.** The player's messages now start with a short purple **MMP:**, like the rest of the Mali add-ons' short names.
+- **A tighter minimap tooltip.** The song sits right above the clicks, with no gap.
+
 ## 🏔️ 1.3.1 — New raid music
 
 - **Hyjal Summit and Barrow Deeps** are in the Game Music tab, under Dungeons & Raids, with the music the game plays in each.
